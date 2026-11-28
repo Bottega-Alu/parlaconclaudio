@@ -154,3 +154,41 @@ def test_set_cpu_quality_refused_while_busy_keeps_config(monkeypatch, tmp_path):
     tray._notify = notes.append
     assert tray._set_cpu_quality("accurate") is False
     assert json.loads(ti.TTS_CONFIG.read_text())["stt_cpu_quality"] == "fast" and notes
+
+
+# --------------------------------------------------------------------------- CPU forced with a GPU
+
+
+def test_force_cpu_beats_a_usable_gpu():
+    assert select_profile(BIG_GPU, force_cpu=True).device == "cpu"
+    assert select_profile(BIG_GPU, cpu_quality="accurate", force_cpu=True).model == "large-v3-turbo"
+
+
+def test_local_cpu_mode_ignores_gpu_and_configured_cuda(monkeypatch, made):
+    import json
+    tr.TTS_CONFIG.write_text(json.dumps({"stt_mode": "local_cpu"}), encoding="utf-8")
+    t = tr.Transcriber(device="cuda", compute_type="float16")
+    monkeypatch.setattr(gpu_probe, "probe_gpu", lambda: BIG_GPU)
+    t._ensure_engine()
+    kw = made[0].kwargs
+    assert (kw["device"], kw["model_name"], kw["compute_type"]) == ("cpu", "small", "int8")
+
+
+def test_local_cpu_is_offered_and_reported(monkeypatch):
+    from src.voice_bridge import tray_icon as ti
+    assert "local_cpu" in ti.STT_MODES
+    tray = ti.TrayIcon.__new__(ti.TrayIcon)
+
+    class T:
+        def active_engine_name(self):
+            return "whisper_local"
+
+        def gpu_name(self):
+            return "RTX 5080"
+
+        def active_engine_device(self):
+            return "cpu"
+
+    tray._transcriber = T()
+    status = tray._get_stt_status({"stt_mode": "local_cpu"})
+    assert status["active_label"] == "CPU locale" and status["gpu_state"] == "cloud"

@@ -219,9 +219,14 @@ def _cpu_profile(reason: str, quality: str = CPU_QUALITY_FAST) -> SttProfile:
     return SttProfile("cpu", "small", "int8", reason, beam_size=1)
 
 
-def select_profile(gpu: GpuInfo | None = None, cpu_quality: str = CPU_QUALITY_FAST) -> SttProfile:
+def select_profile(gpu: GpuInfo | None = None, cpu_quality: str = CPU_QUALITY_FAST,
+                   force_cpu: bool = False) -> SttProfile:
     """Pick model + compute type for this host. Explicit tree, no hidden heuristics.
+    force_cpu (stt_mode "local_cpu") ends on the CPU even with a usable GPU;
     cpu_quality only matters when the tree ends on the CPU."""
+    if force_cpu:
+        return _cpu_profile("CPU chosen in settings", cpu_quality)
+
     gpu = probe_gpu() if gpu is None else gpu
 
     if not gpu.present:

@@ -721,10 +721,12 @@ class ControlPanel:
         import tkinter as tk
         from src.core.gpu_probe import CPU_QUALITY_ACCURATE, CPU_QUALITY_FAST
         c = self.colors
-        on_cpu = self.tray._get_stt_status(config)["gpu"] == "Not detected"
+        on_cpu = (config.get("stt_mode") == "local_cpu"
+                  or self.tray._get_stt_status(config)["gpu"] == "Not detected")
         hint = (_("Questo PC detta sul processore: la scelta vale dalla prossima dettatura.")
                 if on_cpu else
-                _("Questo PC detta con la GPU NVIDIA: la scelta vale solo se la GPU non è disponibile."))
+                _("Questo PC detta con la GPU NVIDIA: la scelta vale con Riconoscimento su "
+                  "CPU locale, o se la GPU non è disponibile."))
         control = self._card("chip", _("Dettatura senza GPU"),
                              _("Veloce usa Whisper small. Più preciso usa large-v3-turbo: sbaglia un terzo "
                                "delle parole ma fa aspettare di più, scarica circa 1,6 GB al primo uso e "

@@ -2,6 +2,11 @@
 
 Detailed notes for each release: [`docs/releases/`](docs/releases/) and the [GitHub releases](https://github.com/Bottega-Alu/parlaconclaudio/releases).
 
+## 1.1.6
+
+### Dictation
+- New Recognition choice "Local CPU (even with a GPU)" in the app window and the tray tile: Whisper runs on the processor even when an NVIDIA GPU is present, so the GPU memory stays free for other work and the audio never leaves the PC. The "Dictation without GPU" choice (Fast or More accurate) applies in this mode.
+
 ## 1.1.5
 
 ### Dictation

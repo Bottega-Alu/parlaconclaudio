@@ -154,6 +154,7 @@ REPO_URL = "https://github.com/Bottega-Alu/parlaconclaudio"
 STT_MODES = {
     "auto": N_("Automatico (consigliato)"),
     "local": N_("GPU locale (NVIDIA CUDA)"),
+    "local_cpu": N_("CPU locale (anche con la GPU)"),
     "cloud_groq": "Cloud: Groq",
     "cloud_deepgram": "Cloud: Deepgram",
 }
@@ -640,6 +641,10 @@ class TrayIcon:
             "not_loaded": _("In attesa del primo utilizzo"),
         }
         active_label = _labels.get(active, active)
+        if (active == "whisper_local" and self._transcriber
+                and self._transcriber.active_engine_device() == "cpu"):
+            active_label = _("CPU locale")
+            gpu_state = "not_detected" if gpu == "Not detected" else "cloud"  # GPU idle
 
         return {
             "mode": stt_mode,

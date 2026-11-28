@@ -39,6 +39,7 @@ TTS_MODE_DETAILS = {
 STT_MODE_DETAILS = {
     "auto": N_("GPU locale se disponibile, altrimenti cloud"),
     "local": N_("Richiede una GPU NVIDIA compatibile"),
+    "local_cpu": N_("Whisper sul processore: lascia libera la GPU"),
     "cloud_groq": N_("Richiede una chiave API Groq"),
     "cloud_deepgram": N_("Richiede una chiave API Deepgram"),
 }
