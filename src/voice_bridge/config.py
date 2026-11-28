@@ -47,7 +47,7 @@ class VoiceBridgeConfig:
     muted: bool = False
 
     # STT engine orchestration
-    stt_mode: str = "auto"            # "auto" | "local" | "cloud_groq" | "cloud_deepgram"
+    stt_mode: str = "auto"            # "auto" | "local" | "local_cpu" | "cloud_groq" | "cloud_deepgram"
     stt_auto_fallback: bool = True    # in mode "local", fallback to cloud if GPU unavailable
 
     # STT cleanup agent (language-preserving LLM post-processing via OpenRouter).

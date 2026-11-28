@@ -193,6 +193,11 @@ class Transcriber:
                 logger.info("Local mode: GPU unavailable, using local Whisper on CPU")
             return self._make_local_engine()
 
+        if mode == "local_cpu":
+            # Whisper on the processor even with a GPU: frees the VRAM, audio stays on the PC.
+            logger.info("Local CPU mode: using local Whisper on CPU")
+            return self._make_local_engine(force_cpu=True)
+
         if mode == "cloud_groq":
             groq_key = KeyManager.get_key("groq")
             if groq_key:
@@ -210,14 +215,18 @@ class Transcriber:
         logger.warning(f"Unknown stt_mode '{mode}' — STT disabled")
         return NullSTTEngine()
 
-    def _make_local_engine(self):
+    def _make_local_engine(self, force_cpu: bool = False):
         from ..core.stt_engine import whisper_rtx
         from src.core.gpu_probe import select_profile
         self._detect_gpu()
-        profile = select_profile(self._gpu_info, cpu_quality=self._get_cpu_quality())
-        model = self._model_name or profile.model
-        device = self._device or profile.device
-        compute = self._compute_type or profile.compute_type
+        profile = select_profile(self._gpu_info, cpu_quality=self._get_cpu_quality(), force_cpu=force_cpu)
+        if force_cpu:
+            # The CPU profile as is: a configured cuda device or float16 cannot run here.
+            model, device, compute = profile.model, profile.device, profile.compute_type
+        else:
+            model = self._model_name or profile.model
+            device = self._device or profile.device
+            compute = self._compute_type or profile.compute_type
         threads = f", {profile.cpu_threads} threads" if profile.cpu_threads else ""
         logger.info(f"Loading local Whisper: {model} on {device} ({compute}{threads}) - {profile.reason}")
         return whisper_rtx.WhisperRTXEngine(
@@ -269,6 +278,10 @@ class Transcriber:
         """Return the name of the currently loaded engine (or 'not_loaded')."""
         engine = self._engine
         return engine.name if engine else "not_loaded"
+
+    def active_engine_device(self) -> str | None:
+        """"cuda" | "cpu" for the loaded local engine, None for cloud or nothing loaded."""
+        return getattr(self._engine, "device", None)
 
     @_serialized
     def switch_engine(self, mode: str) -> None:
