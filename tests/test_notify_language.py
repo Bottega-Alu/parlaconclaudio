@@ -71,3 +71,28 @@ def test_every_language_has_every_phrase():
         assert set(phrases["notif"]) == set(reference["notif"])
         assert set(phrases["stop_labels"]) == set(reference["stop_labels"])
         assert lang in nt.LANGUAGE_VOICES and lang in nt.VOICE_LOCALE_PREFIX
+
+
+def test_announcement_language_beats_the_interface(spoken):
+    said, config = spoken
+    config.update(ui_language="it", announce_language="pt-BR",
+                  voice={"voice": "pt-BR-ThalitaMultilingualNeural"})
+    nt.main([], lambda: json.dumps({"hook_event_name": "Stop"}))
+    assert said == [("Projeto alpha, Claudio terminou.", "pt-BR-ThalitaMultilingualNeural")]
+
+
+@pytest.mark.parametrize("chosen", [None, "", "xx", "system"])
+def test_announcement_language_unset_or_unknown_follows_the_interface(chosen):
+    assert nt.announce_language({"ui_language": "en", "announce_language": chosen}) == "en"
+
+
+def test_tray_saves_or_clears_the_announcement_language(monkeypatch, tmp_path):
+    from src.voice_bridge import tray_icon as ti
+    monkeypatch.setattr(ti, "TTS_CONFIG", tmp_path / "tts_config.json")
+    ti.TTS_CONFIG.write_text(json.dumps({"ui_language": "it"}), encoding="utf-8")
+    tray = ti.TrayIcon.__new__(ti.TrayIcon)
+    tray._set_announce_language("pt-BR")
+    assert json.loads(ti.TTS_CONFIG.read_text())["announce_language"] == "pt-BR"
+    assert nt.announce_language(json.loads(ti.TTS_CONFIG.read_text())) == "pt-BR"
+    tray._set_announce_language(None)
+    assert "announce_language" not in json.loads(ti.TTS_CONFIG.read_text())

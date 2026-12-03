@@ -2,6 +2,11 @@
 
 Detailed notes for each release: [`docs/releases/`](docs/releases/) and the [GitHub releases](https://github.com/Bottega-Alu/parlaconclaudio/releases).
 
+## 1.1.7
+
+### Voice alerts
+- New "Announcement language" in Voice alerts > Announcements: the spoken phrases can use a language other than the interface (Italiano, English, Português). The default, "Same as the interface", keeps the previous behavior. The chosen voice reads the phrases if it speaks that language, otherwise a voice of that language does.
+
 ## 1.1.6
 
 ### Dictation
