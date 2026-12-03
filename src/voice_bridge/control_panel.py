@@ -936,7 +936,17 @@ class ControlPanel:
         self._combo(self._card("chat", _("Modalità"), _("Quando parlare e quando usare solo un suono.")),
                     modes, mode,
                     lambda label: self._work(lambda: self.tray._make_set_tts_mode(modes[label])(None, None)))
-        voice_id = config.get("voice", {}).get("voice", "it-IT-IsabellaNeural")
+        # Language names stay in their own language, as in Personalizza > Lingua.
+        languages = {_("Come l'interfaccia"): None}
+        languages.update({name: code for code, name in i18n.LANGUAGES.items()})
+        spoken = next((label for label, code in languages.items()
+                       if code == config.get("announce_language")), _("Come l'interfaccia"))
+        self._combo(self._card("globe", _("Lingua degli avvisi"),
+                               _("La lingua delle frasi lette ad alta voce. La voce scelta sotto la legge "
+                                 "se la parla, altrimenti ne usa una di quella lingua.")),
+                    languages, spoken,
+                    lambda label: self._work(lambda: self.tray._set_announce_language(languages[label])))
+        voice_id =config.get("voice", {}).get("voice", "it-IT-IsabellaNeural")
         presets = dict(VOICE_PRESETS)
         shown = {_(name): name for name in presets}  # label shown -> preset name
         current = next((_(name) for name, data in presets.items() if data["voice"] == voice_id),

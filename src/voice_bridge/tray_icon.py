@@ -738,6 +738,17 @@ class TrayIcon:
         _save_config(config)
         logger.info(f"Interface language set to: {config['ui_language']} (showing {shown})")
 
+    def _set_announce_language(self, code: str) -> None:
+        """Language of the spoken alerts (read by scripts/notify-tts.py announce_language).
+        A language code fixes it; anything else = follow the interface language."""
+        config = _load_config()
+        if code in i18n.LANGUAGES:
+            config["announce_language"] = code
+        else:
+            config.pop("announce_language", None)
+        _save_config(config)
+        logger.info(f"Announcement language set to: {config.get('announce_language', 'interface')}")
+
     def _make_set_language(self, lang_code):
         def handler(icon, item):
             config = _load_config()

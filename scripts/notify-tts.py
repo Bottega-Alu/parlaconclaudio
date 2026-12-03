@@ -165,8 +165,9 @@ def get_voice(lang: str = "it") -> dict:
 # ANNOUNCEMENT LANGUAGE
 # ══════════════════════════════════════════════════
 
-# Announcements speak the interface language (ui_language in tts_config.json).
-# Decision tree, the same as src/voice_bridge/i18n.py (repeated: the hook runs standalone):
+# Announcements speak announce_language when chosen, otherwise the interface language
+# (ui_language in tts_config.json).
+# Decision tree for ui_language, the same as src/voice_bridge/i18n.py (repeated: the hook runs standalone):
 #   1. a supported code -> that language
 #   2. "system"         -> the Windows display language, if supported
 #   3. otherwise (or never set) -> Italian
@@ -190,7 +191,13 @@ def windows_language() -> str | None:
 
 
 def announce_language(config: dict | None = None) -> str:
-    setting = (config if config is not None else load_config()).get("ui_language")
+    """0. announce_language (Alerts > Announcement language) wins when set to a supported
+    code; absent means "like the interface", then the tree above on ui_language."""
+    config = config if config is not None else load_config()
+    chosen = config.get("announce_language")
+    if chosen in ANNOUNCE_LANGUAGES:
+        return chosen
+    setting = config.get("ui_language")
     if setting in ANNOUNCE_LANGUAGES:
         return setting
     if setting == "system":
